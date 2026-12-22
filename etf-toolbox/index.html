@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>ETF 工具箱：配息日曆 — 台灣 ETF 除息日曆與試算工具 App</title>
+<meta name="description" content="ETF 工具箱：配息日曆，免費 Android App。收錄台灣上市＋上櫃 375 檔 ETF，即將除息倒數、除息日曆、月現金流拼圖、市場儀表板與 7 種試算工具，資料來自證交所與櫃買中心官方公開資料，不需註冊帳號。" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ETF 工具箱：配息日曆" />
+<meta property="og:title" content="ETF 工具箱：配息日曆 — 台灣 ETF 除息日曆與試算工具 App" />
+<meta property="og:description" content="375 檔上市＋上櫃 ETF 一手掌握：除息倒數、日曆、月現金流、市場儀表板、7 種試算工具。官方資料、免註冊、免費下載。" />
+<meta property="og:url" content="https://hubert307.github.io/etf-toolbox/" />
+<meta property="og:image" content="https://hubert307.github.io/assets/etf-toolbox/icon.png" />
+<meta property="og:locale" content="zh_TW" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="../assets/etf-toolbox/icon.png" />
+<style>
+  :root{
+    --bg:#0a1120;
+    --bg-2:#0d1628;
+    --card:#141f36;
+    --card-2:#182540;
+    --line:rgba(148,178,226,.16);
+    --text:#eef3fb;
+    --muted:#a7b8d4;
+    --faint:#7e92b5;
+    --orange:#f59e2e;
+    --orange-2:#fb923c;
+    --pink:#ea9999;
+    --apricot:#f9cb9c;
+    --blue:#a4c2f4;
+    --purple:#b4a7d6;
+    --ink:#16233d;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  img{max-width:100%;height:auto;display:block}
+  a{color:inherit}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+
+  /* ---------- 頂部導覽 ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,17,32,.86);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;gap:26px;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;font-size:17px;letter-spacing:.02em;white-space:nowrap}
+  .brand img{width:38px;height:38px;border-radius:10px}
+  .brand small{display:block;font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.14em;line-height:1.2}
+  .nav nav{display:flex;gap:4px;margin-left:auto}
+  .nav nav a{
+    text-decoration:none;color:var(--muted);font-size:15px;font-weight:600;
+    padding:9px 13px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center;
+  }
+  .nav nav a:hover{color:var(--text);background:rgba(148,178,226,.1)}
+  .btn-download{
+    margin-left:10px;white-space:nowrap;text-decoration:none;
+    background:var(--orange);color:#1d1305;font-weight:800;font-size:15px;
+    padding:10px 20px;border-radius:999px;min-height:42px;display:inline-flex;align-items:center;gap:8px;
+    box-shadow:0 6px 22px rgba(245,158,46,.32);
+  }
+  .btn-download:hover{background:var(--orange-2)}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;background:
+    radial-gradient(720px 460px at 85% -10%,rgba(245,158,46,.16),transparent 62%),
+    radial-gradient(640px 520px at -12% 30%,rgba(164,194,244,.13),transparent 60%),
+    linear-gradient(180deg,var(--bg-2),var(--bg));}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;padding:72px 22px 84px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid rgba(245,158,46,.45);color:var(--apricot);
+    font-size:13.5px;font-weight:700;letter-spacing:.06em;
+    padding:6px 14px;border-radius:999px;background:rgba(245,158,46,.08);
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+  h1{font-size:clamp(38px,5.6vw,60px);line-height:1.16;margin:22px 0 6px;font-weight:900;letter-spacing:.01em}
+  h1 .accent{color:var(--orange)}
+  .hero-sub{font-size:clamp(17px,2.2vw,20px);color:var(--muted);margin:14px 0 0;max-width:34em}
+  .hero-sub strong{color:var(--text)}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:32px}
+  .play-btn{
+    display:inline-flex;align-items:center;gap:13px;text-decoration:none;
+    background:#000;border:1px solid rgba(255,255,255,.28);border-radius:14px;
+    padding:10px 22px 10px 18px;min-height:58px;
+    transition:border-color .15s,transform .15s;
+  }
+  .play-btn:hover{border-color:rgba(255,255,255,.55);transform:translateY(-1px)}
+  .play-btn .t1{font-size:11.5px;color:#cfd8e6;letter-spacing:.08em;line-height:1.25}
+  .play-btn .t2{font-size:20px;font-weight:800;line-height:1.2;letter-spacing:.01em}
+  .cta-note{font-size:13.5px;color:var(--faint)}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:0;margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
+  .hero-stats div{padding-right:30px;margin-right:30px;border-right:1px solid var(--line)}
+  .hero-stats div:last-child{border-right:none;padding-right:0;margin-right:0}
+  .hero-stats b{display:block;font-size:27px;font-weight:900;line-height:1.15}
+  .hero-stats b em{font-style:normal;color:var(--orange)}
+  .hero-stats span{font-size:13px;color:var(--faint);font-weight:600;letter-spacing:.04em}
+
+  .phone-stage{position:relative;display:flex;justify-content:center}
+  .phone-stage::before{
+    content:"";position:absolute;inset:auto;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle,rgba(249,203,156,.20),rgba(234,153,153,.10) 55%,transparent 72%);
+    top:6%;filter:blur(2px);
+  }
+  .phone{
+    position:relative;width:min(300px,78vw);border-radius:42px;padding:11px;
+    background:linear-gradient(160deg,#2b3c5e,#101a2e 55%,#1c2a47);
+    box-shadow:0 34px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  .phone img{border-radius:32px;width:100%;height:auto}
+  .phone::after{
+    content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);
+    width:96px;height:22px;border-radius:0 0 14px 14px;background:#101a2e;
+  }
+  .chip{
+    position:absolute;z-index:2;display:flex;align-items:center;gap:9px;
+    background:rgba(20,31,54,.94);border:1px solid var(--line);border-radius:14px;
+    padding:9px 14px 9px 10px;font-size:13.5px;font-weight:700;
+    box-shadow:0 14px 34px rgba(0,0,0,.45);white-space:nowrap;
+  }
+  .chip .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .chip-1{left:-6px;top:16%}
+  .chip-2{right:-4px;bottom:20%}
+  .chip small{display:block;font-size:11px;color:var(--faint);font-weight:600;line-height:1.3}
+
+  /* ---------- 區塊通用 ---------- */
+  section{padding:78px 0}
+  .sec-head{max-width:44em;margin-bottom:42px}
+  .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+  h2{font-size:clamp(28px,3.8vw,38px);font-weight:900;margin:0 0 12px;line-height:1.3}
+  h2 .accent{color:var(--orange)}
+  .sec-head p{color:var(--muted);margin:0;font-size:16.5px}
+
+  /* ---------- 四大分類 ---------- */
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .cat{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:28px 24px 24px;
+  }
+  .cat .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px}
+  .cat h3{margin:0 0 8px;font-size:20px;font-weight:800}
+  .cat p{margin:0;color:var(--muted);font-size:14.5px}
+  .cat ul{margin:14px 0 0;padding:0;list-style:none}
+  .cat li{font-size:14px;color:var(--muted);padding:3px 0 3px 18px;position:relative}
+  .cat li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%}
+  .c-pink .ic{background:var(--pink)} .c-pink li::before{background:var(--pink)}
+  .c-apricot .ic{background:var(--apricot)} .c-apricot li::before{background:var(--apricot)}
+  .c-blue .ic{background:var(--blue)} .c-blue li::before{background:var(--blue)}
+  .c-purple .ic{background:var(--purple)} .c-purple li::before{background:var(--purple)}
+
+  /* ---------- 功能特色 ---------- */
+  .features{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px}
+  .feat .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px}
+  .feat h3{margin:0 0 8px;font-size:18px;font-weight:800}
+  .feat p{margin:0;color:var(--muted);font-size:14.5px}
+  .feat p strong{color:var(--text)}
+
+  /* ---------- 畫面預覽 ---------- */
+  .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .shot{margin:0;text-align:center}
+  .shot button{
+    all:unset;cursor:zoom-in;display:block;width:100%;border-radius:34px;padding:8px;
+    background:linear-gradient(160deg,#2b3c5e,#101a2e 55%,#1c2a47);
+    box-shadow:0 20px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);
+    transition:transform .18s;
+  }
+  .shot button:hover{transform:translateY(-5px)}
+  .shot button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  .shot img{border-radius:27px;width:100%;height:auto}
+  .shot figcaption{margin-top:16px}
+  .shot figcaption b{display:block;font-size:16.5px;font-weight:800}
+  .shot figcaption span{font-size:13.5px;color:var(--faint)}
+
+  /* ---------- 試算工具 ---------- */
+  .tools{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tool{
+    display:flex;gap:18px;align-items:flex-start;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;
+  }
+  .tool .num{
+    flex:none;width:52px;height:52px;border-radius:50%;background:var(--blue);
+    display:grid;place-items:center;position:relative;
+  }
+  .tool .num i{
+    position:absolute;top:-5px;left:-5px;width:21px;height:21px;border-radius:50%;
+    background:var(--ink);color:#fff;font-style:normal;font-size:12px;font-weight:800;
+    display:grid;place-items:center;border:2px solid var(--card);
+  }
+  .tool h3{margin:2px 0 5px;font-size:17.5px;font-weight:800}
+  .tool p{margin:0;color:var(--muted);font-size:14.5px}
+
+  /* ---------- 資料與隱私 ---------- */
+  .trust-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .trust-list{margin:0;padding:0;list-style:none;display:grid;gap:20px}
+  .trust-list li{display:flex;gap:16px}
+  .trust-list .ic{flex:none;width:46px;height:46px;border-radius:14px;background:rgba(245,158,46,.14);display:grid;place-items:center}
+  .trust-list b{display:block;font-size:16.5px;margin-bottom:2px}
+  .trust-list p{margin:0;color:var(--muted);font-size:14.5px}
+  .trust-card{
+    background:linear-gradient(160deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:26px;padding:34px 32px;text-align:center;
+  }
+  .trust-card img{width:104px;height:104px;border-radius:26px;margin:0 auto 18px;box-shadow:0 16px 36px rgba(0,0,0,.45)}
+  .trust-card h3{margin:0 0 6px;font-size:21px;font-weight:900}
+  .trust-card p{margin:0 0 22px;color:var(--muted);font-size:14.5px}
+  .trust-card .play-btn{margin:0 auto}
+  .privacy-link{display:inline-flex;align-items:center;min-height:40px;margin-top:14px;color:var(--blue);font-weight:700;font-size:14.5px;text-decoration:none}
+  .privacy-link:hover{text-decoration:underline}
+
+  /* ---------- 底部 CTA / 頁尾 ---------- */
+  .final-cta{
+    text-align:center;padding:84px 0;
+    background:radial-gradient(680px 380px at 50% 0%,rgba(245,158,46,.15),transparent 65%),var(--bg-2);
+    border-top:1px solid var(--line);
+  }
+  .final-cta h2{margin-bottom:14px}
+  .final-cta p{color:var(--muted);margin:0 auto 30px;max-width:36em}
+  .final-cta .play-btn{display:inline-flex}
+  footer{border-top:1px solid var(--line);padding:36px 0 44px;color:var(--faint);font-size:13.5px}
+  .foot{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:flex-start;justify-content:space-between}
+  .foot .brand-line{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:700}
+  .foot .brand-line img{width:30px;height:30px;border-radius:8px}
+  .foot nav{display:flex;gap:6px;flex-wrap:wrap}
+  .foot nav a{color:var(--muted);text-decoration:none;font-weight:600;padding:8px 10px;min-height:38px;display:inline-flex;align-items:center}
+  .foot nav a:hover{color:var(--text)}
+  .disclaimer{margin:22px 0 0;line-height:1.75;max-width:62em}
+
+  /* ---------- 燈箱 ---------- */
+  .lightbox{
+    position:fixed;inset:0;z-index:100;display:none;place-items:center;
+    background:rgba(4,8,16,.9);padding:24px;
+  }
+  .lightbox.open{display:grid}
+  .lightbox figure{margin:0;text-align:center}
+  .lightbox img{max-height:82vh;width:auto;margin:0 auto;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .lightbox figcaption{margin-top:14px;font-weight:700}
+  .lightbox .close{
+    position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    font-size:20px;cursor:pointer;display:grid;place-items:center;
+  }
+
+  /* ---------- 響應式 ---------- */
+  @media (max-width:960px){
+    .cats{grid-template-columns:1fr 1fr}
+    .feat-grid{grid-template-columns:1fr 1fr}
+    .shots{grid-template-columns:1fr 1fr;max-width:560px;margin:0 auto}
+    .trust-grid{grid-template-columns:1fr;gap:36px}
+  }
+  @media (max-width:820px){
+    .nav nav{display:none}
+    .btn-download{margin-left:auto}
+    .hero-grid{grid-template-columns:1fr;padding:52px 22px 64px;gap:56px;text-align:center}
+    .hero-sub{margin-left:auto;margin-right:auto}
+    .cta-row{justify-content:center}
+    .hero-stats{justify-content:center}
+    .hero-stats div{padding-right:18px;margin-right:18px}
+    .tool-grid{grid-template-columns:1fr}
+    section{padding:60px 0}
+  }
+  @media (max-width:540px){
+    .brand small{display:none}
+    .cats,.feat-grid{grid-template-columns:1fr}
+    .chip-1{left:0}
+    .chip-2{right:0}
+    .hero-stats b{font-size:23px}
+    .btn-download{padding:10px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .shot button,.play-btn{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="ETF 工具箱：配息日曆">
+      <img src="../assets/etf-toolbox/icon.png" alt="ETF 工具箱 App 圖示" width="38" height="38" />
+      <span>ETF 工具箱<small>配息日曆</small></span>
+    </a>
+    <nav aria-label="頁面導覽">
+      <a href="#categories">四大分類</a>
+      <a href="#features">功能特色</a>
+      <a href="#screenshots">畫面預覽</a>
+      <a href="#tools">試算工具</a>
+      <a href="#privacy">資料與隱私</a>
+    </nav>
+    <a class="btn-download" href="https://play.google.com/store/apps/details?id=com.hubertlee.etfcalendar" target="_blank" rel="noopener">免費下載</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge"><span class="dot"></span>免費下載 · Android · 台灣 Google Play</span>
+        <h1>ETF 工具箱<br /><span class="accent">配息日曆</span></h1>
+        <p class="hero-sub">台灣上市＋上櫃 <strong>375 檔 ETF</strong> 一手掌握：即將除息倒數、除息日曆、月現金流拼圖、市場儀表板，加上 <strong>7 種試算工具</strong>。資料來自證交所與櫃買中心官方公開資料，不需註冊帳號。</p>
+        <div class="cta-row">
+          <a class="play-btn" href="https://play.google.com/store/apps/details?id=com.hubertlee.etfcalendar" target="_blank" rel="noopener" aria-label="在 Google Play 免費下載 ETF 工具箱：配息日曆">
+            <svg width="30" height="33" viewBox="0 0 512 512" aria-hidden="true"><path fill="#00d2ff" d="M48 32v448l240-224z"/><path fill="#ffe45c" d="M288 256 48 32l316 176z"/><path fill="#ff3a44" d="M288 256 48 480l316-176z"/><path fill="#00f076" d="M364 208l84 48-84 48-76-48z"/></svg>
+            <span><span class="t1">取得於</span><br /><span class="t2">Google Play</span></span>
+          </a>
+          <span class="cta-note">免費含廣告<br />不需註冊 · 無後端主機</span>
+        </div>
+        <div class="hero-stats">
+          <div><b>375<em> 檔</em></b><span>上市＋上櫃 ETF</span></div>
+          <div><b>7<em> 種</em></b><span>試算工具</span></div>
+          <div><b>6<em> 格</em></b><span>市場儀表板指針</span></div>
+          <div><b>24<em> 個月</em></b><span>月現金流拼圖</span></div>
+        </div>
+      </div>
+      <div class="phone-stage">
+        <div class="phone">
+          <img src="../assets/etf-toolbox/home.jpg" alt="ETF 工具箱首頁畫面：加權指數、即將除息與四大分類" />
+        </div>
+        <div class="chip chip-1">
+          <span class="ic" style="background:var(--pink)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          </span>
+          <span>即將除息倒數<small>明天除息，一眼看到</small></span>
+        </div>
+        <div class="chip chip-2">
+          <span class="ic" style="background:var(--apricot)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 9 12l4 3 7-9"/></svg>
+          </span>
+          <span>市場儀表板<small>盤後 6 格指針</small></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 四大分類 -->
+  <section id="categories">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>四大分類，<span class="accent">打開就上手</span></h2>
+        <p>首頁以粉彩圓形圖示分區，常用功能還能自訂釘選，把最常看的放在第一排。</p>
+      </div>
+      <div class="cats">
+        <article class="cat c-pink">
+          <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="15" height="12" rx="2.5"/><circle cx="10" cy="12" r="2.6"/><path d="M21.5 9v9a2.5 2.5 0 0 1-2.5 2.5H6"/></svg></div>
+          <h3>配息</h3>
+          <p>除息大小事集中在這裡，從倒數到歷年紀錄一次看完。</p>
+          <ul>
+            <li>即將除息倒數</li>
+            <li>除息日曆</li>
+            <li>月現金流拼圖</li>
+            <li>歷年配息紀錄</li>
+          </ul>
+        </article>
+        <article class="cat c-apricot">
+          <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19.5 9 12l4 3 7.5-9.5"/><path d="M15 5.5h5.5V11"/></svg></div>
+          <h3>市場</h3>
+          <p>盤後一眼看懂大盤位置與市場溫度，不用自己拼湊數字。</p>
+          <ul>
+            <li>市場儀表板 6 格指針</li>
+            <li>指數近月區間位置</li>
+            <li>成交量能溫度</li>
+            <li>強弱家數比</li>
+          </ul>
+        </article>
+        <article class="cat c-blue">
+          <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M7.5 8h9M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></div>
+          <h3>試算工具</h3>
+          <p>7 種常用試算編號固定，輸入數字馬上得到答案。</p>
+          <ul>
+            <li>配息可領金額</li>
+            <li>買賣損益與報酬率</li>
+            <li>維持率試算</li>
+            <li>換股試算</li>
+          </ul>
+        </article>
+        <article class="cat c-purple">
+          <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></div>
+          <h3>設定</h3>
+          <p>提醒、排序與備份都在這裡，換手機也不怕資料遺失。</p>
+          <ul>
+            <li>除息前 1／3／7 天提醒</li>
+            <li>清單排序偏好</li>
+            <li>完整備份還原</li>
+            <li>首頁釘選管理</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能特色 -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>為台灣 ETF 投資人<span class="accent">設計的功能</span></h2>
+        <p>不做大而全的看盤軟體，專心把除息、配息與試算這幾件事做到順手。</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat">
+          <div class="ic" style="background:var(--pink)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="#16233d" stroke="none"/></svg></div>
+          <h3>即將除息倒數與日曆</h3>
+          <p>首頁直接列出<strong>最近除息的 ETF 與倒數天數</strong>，除息日曆以月曆呈現，哪天有哪幾檔除息一目了然。</p>
+        </article>
+        <article class="feat">
+          <div class="ic" style="background:var(--pink)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div>
+          <h3>375 檔清單篩選與排序</h3>
+          <p>上市＋上櫃全收錄，依<strong>配息頻率、類型、除息月份、上市／上櫃</strong>篩選，再依殖利率等欄位排序比較。</p>
+        </article>
+        <article class="feat">
+          <div class="ic" style="background:var(--pink)"><svg width="25" height="25" viewBox="0 0 24 24" fill="#16233d"><path d="M12 3.2l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.9l-5.3 2.61 1.01-5.9L3.42 9.43l5.93-.86z"/></svg></div>
+          <h3>自選收藏與除息提醒</h3>
+          <p>把持有的 ETF 加入自選，除息前 <strong>1、3、7 天</strong>由手機本機提醒，不用註冊、不靠推播伺服器。</p>
+        </article>
+        <article class="feat">
+          <div class="ic" style="background:var(--pink)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><path d="M4 20V10M9.3 20V4M14.7 20v-8M20 20V7"/></svg></div>
+          <h3>月現金流拼圖</h3>
+          <p>依你的選股清單，拼出<strong>過去 12 個月實際＋未來 12 個月推估</strong>的每月配息現金流，看出哪幾個月還有缺口。</p>
+        </article>
+        <article class="feat">
+          <div class="ic" style="background:var(--apricot)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.2-4.2"/><circle cx="12" cy="15" r="1.5" fill="#16233d" stroke="none"/></svg></div>
+          <h3>市場儀表板 6 格指針</h3>
+          <p>指數近月區間位置、單日漲跌幅、上市股票與 ETF 上漲家數比、成交量能溫度、強弱家數比，<strong>盤後一眼看懂市場溫度</strong>。</p>
+        </article>
+        <article class="feat">
+          <div class="ic" style="background:var(--purple)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+          <h3>自訂首頁與完整備份</h3>
+          <p>常用功能<strong>釘選到首頁</strong>、排序偏好一起進備份檔；換手機匯入即可完整還原。另有 Google AI 補充資料入口，查經理人、費用與持股。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 畫面預覽 -->
+  <section id="screenshots">
+    <div class="wrap">
+      <div class="sec-head center">
+        <h2>畫面預覽</h2>
+        <p>深藍暗色底、橘色強調，粉彩圖示一眼分辨分類。點任一畫面可放大查看。</p>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <button type="button" data-full="../assets/etf-toolbox/home.jpg" data-caption="首頁 — 加權指數、即將除息與常用功能釘選">
+            <img src="../assets/etf-toolbox/home.jpg" alt="首頁畫面截圖" loading="lazy" />
+          </button>
+          <figcaption><b>首頁</b><span>指數、即將除息、常用功能</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <button type="button" data-full="../assets/etf-toolbox/calendar.jpg" data-caption="除息日曆 — 每月哪幾檔 ETF 除息一目了然">
+            <img src="../assets/etf-toolbox/calendar.jpg" alt="除息日曆畫面截圖" loading="lazy" />
+          </button>
+          <figcaption><b>除息日曆</b><span>月曆看除息排程</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <button type="button" data-full="../assets/etf-toolbox/dashboard.jpg" data-caption="市場儀表板（盤後）— 6 格指針看市場溫度">
+            <img src="../assets/etf-toolbox/dashboard.jpg" alt="市場儀表板畫面截圖" loading="lazy" />
+          </button>
+          <figcaption><b>市場儀表板</b><span>盤後 6 格指針</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <button type="button" data-full="../assets/etf-toolbox/tools.jpg" data-caption="試算工具 — 7 種試算，編號固定好找">
+            <img src="../assets/etf-toolbox/tools.jpg" alt="試算工具畫面截圖" loading="lazy" />
+          </button>
+          <figcaption><b>試算工具</b><span>7 種試算一次到位</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 試算工具 -->
+  <section class="tools" id="tools">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>7 種試算工具，<span class="accent">編號固定不迷路</span></h2>
+        <p>從配息金額到換股比較，投資人最常按計算機的情境都做成工具，輸入單位照市場慣用寫法。</p>
+      </div>
+      <div class="tool-grid">
+        <article class="tool">
+          <div class="num"><i>1</i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.7 0-3 .9-3 2.1 0 2.9 6 1.5 6 3.9 0 1.2-1.3 2.1-3 2.1-1.3 0-2.4-.5-3-1.3"/></svg></div>
+          <div><h3>配息可領金額</h3><p>輸入持有股數與每股配息，算出這次實際能領多少。</p></div>
+        </article>
+        <article class="tool">
+          <div class="num"><i>2</i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13m0 0-3.5-3.5M7 17l3.5-3.5M17 20V7m0 0 3.5 3.5M17 7l-3.5 3.5"/></svg></div>
+          <div><h3>除息前後損益</h3><p>除息前買進或除息後再買，哪種比較划算，一算便知。</p></div>
+        </article>
+        <article class="tool">
+          <div class="num"><i>3</i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19.5 9 12l4 3 7.5-9.5"/><path d="M15 5.5h5.5V11"/></svg></div>
+          <div><h3>買賣損益與報酬率</h3><p>計入手續費與證交稅，算出淨損益與實際報酬率。</p></div>
+        </article>
+        <article class="tool">
+          <div class="num"><i>4</i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><path d="M18.5 5.5 5.5 18.5"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/></svg></div>
+          <div><h3>殖利率試算</h3><p>用配息與股價換算殖利率，比較不同 ETF 的配息水準。</p></div>
+        </article>
+        <article class="tool">
+          <div class="num"><i>5</i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6M6 20l6-6 6 6" transform="translate(0,-2.5)"/></svg></div>
+          <div><h3>漲跌停價</h3><p>輸入參考價，算出漲停與跌停價位（含升降單位檔位）。</p></div>
+        </article>
+        <article class="tool">
+          <div class="num"><i>6</i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.5 5 6v5c0 4.6 3 7.9 7 9.5 4-1.6 7-4.9 7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div>
+          <div><h3>維持率試算</h3><p>融資、融券、不限用途借款三種模式，掌握追繳距離。</p></div>
+        </article>
+        <article class="tool">
+          <div class="num"><i>7</i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5"/></svg></div>
+          <div><h3>換股試算</h3><p>ETF 與一般股票四種互換情境，比較換過去後的股數與配息差異。</p></div>
+        </article>
+        <article class="tool" style="align-items:center;background:transparent;border-style:dashed">
+          <div>
+            <h3 style="margin:0 0 5px">工具編號固定</h3>
+            <p>1 到 7 號位置不隨改版亂跑，常用哪個記住編號就好，也能把工具釘選到首頁。</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 資料與隱私 -->
+  <section id="privacy">
+    <div class="wrap trust-grid">
+      <div>
+        <div class="sec-head" style="margin-bottom:34px">
+          <h2>官方資料，<span class="accent">只存在你的手機</span></h2>
+          <p>沒有帳號、沒有後端主機，資料來源與去向都簡單明瞭。</p>
+        </div>
+        <ul class="trust-list">
+          <li>
+            <span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#f59e2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21V10m4.7 11V10m4.6 11V10M19 21V10M3 10l9-6 9 6z"/></svg></span>
+            <div><b>證交所與櫃買中心官方公開資料</b><p>上市與上櫃 ETF 資料直接來自官方來源，手機直接抓取，不經第三方加工轉手。</p></div>
+          </li>
+          <li>
+            <span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#f59e2e" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.8h3"/></svg></span>
+            <div><b>本機保存，不需註冊帳號</b><p>自選、提醒與設定都存在手機本機；沒有後端主機，也就沒有帳號資料外洩的疑慮。</p></div>
+          </li>
+          <li>
+            <span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#f59e2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6v5c0 4.6 3 7.9 7 9.5 4-1.6 7-4.9 7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+            <div><b>免費含廣告，規則寫清楚</b><p>App 免費下載、含 AdMob 廣告；資料如何使用都寫在隱私權政策裡，歡迎先看再下載。</p></div>
+          </li>
+        </ul>
+      </div>
+      <div class="trust-card">
+        <img src="../assets/etf-toolbox/icon.png" alt="ETF 工具箱：配息日曆 App 圖示" width="104" height="104" />
+        <h3>ETF 工具箱：配息日曆</h3>
+        <p>開發者 stock888168 · 台灣 Google Play 上架中</p>
+        <a class="play-btn" href="https://play.google.com/store/apps/details?id=com.hubertlee.etfcalendar" target="_blank" rel="noopener" aria-label="在 Google Play 免費下載 ETF 工具箱：配息日曆">
+          <svg width="30" height="33" viewBox="0 0 512 512" aria-hidden="true"><path fill="#00d2ff" d="M48 32v448l240-224z"/><path fill="#ffe45c" d="M288 256 48 32l316 176z"/><path fill="#ff3a44" d="M288 256 48 480l316-176z"/><path fill="#00f076" d="M364 208l84 48-84 48-76-48z"/></svg>
+          <span style="text-align:left"><span class="t1">取得於</span><br /><span class="t2">Google Play</span></span>
+        </a>
+        <br />
+        <a class="privacy-link" href="https://hubert307.github.io/etf-dividend-calendar/privacy.html" target="_blank" rel="noopener">閱讀隱私權政策 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部 CTA -->
+  <div class="final-cta">
+    <div class="wrap">
+      <h2>下一次除息，<span class="accent">不要再靠記憶</span></h2>
+      <p>把 ETF 工具箱放進手機，375 檔 ETF 的除息排程、月現金流與試算工具，隨時打開就有。</p>
+      <a class="play-btn" href="https://play.google.com/store/apps/details?id=com.hubertlee.etfcalendar" target="_blank" rel="noopener" aria-label="在 Google Play 免費下載 ETF 工具箱：配息日曆">
+        <svg width="30" height="33" viewBox="0 0 512 512" aria-hidden="true"><path fill="#00d2ff" d="M48 32v448l240-224z"/><path fill="#ffe45c" d="M288 256 48 32l316 176z"/><path fill="#ff3a44" d="M288 256 48 480l316-176z"/><path fill="#00f076" d="M364 208l84 48-84 48-76-48z"/></svg>
+        <span style="text-align:left"><span class="t1">取得於</span><br /><span class="t2">Google Play</span></span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <span class="brand-line">
+        <img src="../assets/etf-toolbox/icon.png" alt="" width="30" height="30" />
+        ETF 工具箱：配息日曆
+      </span>
+      <nav aria-label="頁尾導覽">
+        <a href="#features">功能特色</a>
+        <a href="#screenshots">畫面預覽</a>
+        <a href="#tools">試算工具</a>
+        <a href="https://play.google.com/store/apps/details?id=com.hubertlee.etfcalendar" target="_blank" rel="noopener">Google Play</a>
+        <a href="https://hubert307.github.io/etf-dividend-calendar/privacy.html" target="_blank" rel="noopener">隱私權政策</a>
+      </nav>
+    </div>
+    <p class="disclaimer">
+      免責聲明：本頁與 App 僅整理證交所、櫃買中心等公開資料，不構成任何投資建議；配息金額與除息日期以各投信公告為準，試算結果僅供參考，投資前請自行評估風險。<br />
+      © 2026 stock888168
+    </p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="畫面放大預覽">
+  <button class="close" id="lightboxClose" type="button" aria-label="關閉預覽">✕</button>
+  <figure>
+    <img id="lightboxImg" alt="" />
+    <figcaption id="lightboxCaption"></figcaption>
+  </figure>
+</div>
+
+<script>
+  (function () {
+    var box = document.getElementById('lightbox');
+    var img = document.getElementById('lightboxImg');
+    var cap = document.getElementById('lightboxCaption');
+    var closeBtn = document.getElementById('lightboxClose');
+    var lastFocus = null;
+
+    function open(btn) {
+      lastFocus = btn;
+      img.src = btn.getAttribute('data-full');
+      img.alt = btn.querySelector('img').alt;
+      cap.textContent = btn.getAttribute('data-caption') || '';
+      box.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+    function close() {
+      box.classList.remove('open');
+      document.body.style.overflow = '';
+      img.removeAttribute('src');
+      if (lastFocus) lastFocus.focus();
+    }
+
+    var shots = document.querySelectorAll('.shot button');
+    for (var i = 0; i < shots.length; i++) {
+      shots[i].addEventListener('click', function () { open(this); });
+    }
+    closeBtn.addEventListener('click', close);
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && box.classList.contains('open')) close();
+    });
+  })();
+</script>
+</body>
+</html>
