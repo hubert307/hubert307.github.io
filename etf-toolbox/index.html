@@ -164,6 +164,7 @@
   /* ---------- 功能特色 ---------- */
   .features{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .feat:last-child{grid-column:2}
   .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px}
   .feat .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px}
   .feat h3{margin:0 0 8px;font-size:18px;font-weight:800}
@@ -260,6 +261,7 @@
   @media (max-width:960px){
     .cats{grid-template-columns:1fr 1fr}
     .feat-grid{grid-template-columns:1fr 1fr}
+    .feat:last-child{grid-column:1/-1;width:calc(50% - 9px);justify-self:center}
     .shots{grid-template-columns:1fr 1fr;max-width:560px;margin:0 auto}
     .trust-grid{grid-template-columns:1fr;gap:36px}
   }
@@ -277,6 +279,7 @@
   @media (max-width:540px){
     .brand small{display:none}
     .cats,.feat-grid{grid-template-columns:1fr}
+    .feat:last-child{grid-column:auto;width:auto}
     .chip-1{left:0}
     .chip-2{right:0}
     .hero-stats b{font-size:23px}
@@ -372,12 +375,14 @@
         <article class="cat c-apricot">
           <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19.5 9 12l4 3 7.5-9.5"/><path d="M15 5.5h5.5V11"/></svg></div>
           <h3>市場</h3>
-          <p>盤後四項一次看：大盤溫度、自選表現、填息進度與排行。</p>
+          <p>盤後行情、休市日曆與定期定額人氣排行，市場大小事一次看。</p>
           <ul>
             <li>市場儀表板 6 格指針</li>
             <li>自選盤後總覽</li>
             <li>填息進度</li>
             <li>漲跌幅排行（含成交量）</li>
+            <li>休市日曆</li>
+            <li>定期定額排行</li>
           </ul>
         </article>
         <article class="cat c-blue">
@@ -443,6 +448,11 @@
           <div class="ic" style="background:var(--apricot)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.7c2.3.2 3.9 1.7 4.4 4.3"/></svg></div>
           <h3>集保戶股權分散表</h3>
           <p>在 ETF 詳情頁看<strong>大戶（400 張以上）與散戶（10 張以下）持股比例</strong>、受益人數與週變化，每週更新，資料來自集保結算所官方開放資料。</p>
+        </article>
+        <article class="feat">
+          <div class="ic" style="background:var(--apricot)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h13M4 12h9M4 18h5"/></svg></div>
+          <h3>定期定額排行</h3>
+          <p>每月更新的 <strong>ETF 與個股定期定額交易戶數前 20 名</strong>，一眼看出大家都在定期定額買什麼；戶數是帳號彙總，不是人數。</p>
         </article>
       </div>
     </div>
